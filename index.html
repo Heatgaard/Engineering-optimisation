@@ -9,112 +9,146 @@
 @media (prefers-color-scheme:dark){:root{--bg:#141a1a;--card:#1d2626;--ink:#e6eeee;--mute:#9bb0b0;--line:#344242;--ok:#58c486;--okf:rgba(88,196,134,.25);--bad:#ef6b5c;--badf:rgba(239,107,92,.5);--acc:#6bb4e6;--grey:rgba(170,190,190,.3)}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,"Times New Roman",serif}
-main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+main{max-width:1060px;margin:0 auto;padding:24px 16px 64px}
+.text{max-width:760px}
 h1{font:700 2rem/1.2 system-ui,Arial,sans-serif;margin:.3em 0}
-h2{font:700 1.35rem/1.3 system-ui,Arial,sans-serif;margin:2.2em 0 .4em}
+h2{font:700 1.35rem/1.3 system-ui,Arial,sans-serif;margin:2em 0 .4em}
+h3{font:700 1rem/1.3 system-ui,Arial,sans-serif;margin:0 0 6px}
 p{margin:.6em 0}
 .sub{color:var(--mute)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0}
-.ctl{display:grid;grid-template-columns:1fr;gap:2px;margin:10px 0;font:15px system-ui,Arial,sans-serif}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 12px}
+.lab{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.plot{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;margin:0}
+.ctl{margin:10px 0 12px;font:15px system-ui,Arial,sans-serif}
 .ctl label{display:flex;justify-content:space-between;gap:8px}
-.ctl b{color:var(--acc);font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;accent-color:var(--acc)}
-canvas{width:100%;height:260px;display:block}
-.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px;font:15px system-ui,Arial,sans-serif}
-.read div{border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.ctl b{color:var(--acc);font-variant-numeric:tabular-nums;text-align:right}
+.hint{font:13px/1.4 system-ui,Arial,sans-serif;color:var(--mute);margin:1px 0 0}
+input[type=range]{width:100%;accent-color:var(--acc);margin:2px 0}
+input[type=text]{font:15px system-ui,Arial,sans-serif;width:100%;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+canvas{width:100%;height:240px;display:block}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;font:15px system-ui,Arial,sans-serif}
+.read div{border:1px solid var(--line);border-radius:6px;padding:5px 9px}
 .read span{display:block;color:var(--mute);font-size:13px}
-.read strong{font-size:1.15rem;font-variant-numeric:tabular-nums}
-button{font:600 15px system-ui,Arial,sans-serif;padding:8px 14px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:var(--bg);cursor:pointer}
+.read strong{font-size:1.1rem;font-variant-numeric:tabular-nums}
+.read small{font-size:.8rem;font-weight:400;color:var(--mute)}
+button{font:600 15px system-ui,Arial,sans-serif;padding:7px 12px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:var(--bg);cursor:pointer;margin:2px 4px 2px 0}
 button.alt{background:none;color:var(--acc)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.note{font:15px/1.5 system-ui,Arial,sans-serif;color:var(--mute);margin-top:8px}
+.note{font:14px/1.5 system-ui,Arial,sans-serif;color:var(--mute);margin:6px 0 0}
 .eq{font:italic 1.05rem Georgia,serif;text-align:center;margin:.8em 0;overflow-x:auto}
-table{border-collapse:collapse;width:100%;font:15px system-ui,Arial,sans-serif;font-variant-numeric:tabular-nums}
-th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right}
+table{border-collapse:collapse;width:100%;font:14px system-ui,Arial,sans-serif;font-variant-numeric:tabular-nums}
+th,td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}
 th:first-child,td:first-child{text-align:left}
 .wrap{overflow-x:auto}
-.warn{color:var(--bad);font:600 15px system-ui,Arial,sans-serif}
-ol.try li{margin:.4em 0}
+.warn{color:var(--bad);font:600 14px system-ui,Arial,sans-serif;margin:6px 0 0}
+@media (max-width:820px){
+ .lab{display:block}
+ .plot{top:0;z-index:5;padding:8px;max-height:none}
+ canvas{height:165px}
+ .plot .hint{display:none}
+ .read{grid-template-columns:repeat(3,1fr);gap:5px}
+ .read div{padding:3px 6px}
+}
 </style>
 </head>
 <body>
 <main>
+<div class="text">
 <h1>Designing for scatter</h1>
-<p class="sub">Stochastic optimisation and reliability-based design. A page for anyone who missed the lecture. Everything below is live: move the sliders.</p>
+<p class="sub">Stochastic optimisation and reliability-based design. A page for anyone who missed the lecture. Everything in the lab below is live: the graph stays in view while you change any value.</p>
 
 <h2>1. The idea: a number becomes a distribution</h2>
 <p>Normally we optimise with fixed numbers: a part takes 10 minutes, the load is 100 kN. Real values scatter. Think of catching a 09:00 train when the walk takes 20 minutes <em>on average</em>, but some mornings 17 and some 26. Leave at 08:40 and you miss it about half the time. Leave at 08:34 and you catch it 90% of the time and waste 6 minutes. 99.9% costs about 16 minutes of waiting.</p>
-<p><strong>Planning against the average gives a coin flip, and reliability costs something.</strong> This page shows both on one small example.</p>
+<p><strong>Planning against the average gives a coin flip, and reliability costs something.</strong> The lab shows both on one small example.</p>
 
-<h2>2. The example</h2>
-<p>One design variable <i>x</i> (a size). We want it as small as possible, but the constraint must hold:</p>
+<h2>2. The example and the three formulas</h2>
+<p>One design variable <i>x</i> (a size) that we want as small as possible, subject to a constraint that must hold:</p>
 <div class="eq">minimise x &nbsp; subject to &nbsp; g = a₂/x − a₁ ≤ 0</div>
-<p>Read <i>a₁</i> as strength and <i>a₂</i> as load. Both are random and normally distributed. Set their averages and their scatter here (scatter as a percentage of the average, the coefficient of variation, CoV).</p>
-<div class="card">
- <div class="ctl"><label>Average of a₁ <b id="m1v"></b></label><input id="m1" type="range" min="100" max="400" step="5" value="250"></div>
- <div class="ctl"><label>Scatter of a₁ (CoV) <b id="c1v"></b></label><input id="c1" type="range" min="0" max="30" step="1" value="10"></div>
- <div class="ctl"><label>Average of a₂ <b id="m2v"></b></label><input id="m2" type="range" min="50" max="200" step="5" value="100"></div>
- <div class="ctl"><label>Scatter of a₂ (CoV) <b id="c2v"></b></label><input id="c2" type="range" min="0" max="30" step="1" value="10"></div>
- <button class="alt" id="reset">Back to the lecture's numbers</button>
- <p class="note">The lecture used a₁ = 250 and a₂ = 100, both with 10% scatter.</p>
-</div>
-
-<h2>3. How reliable is a given design x?</h2>
-<p>For a fixed <i>x</i>, <i>g</i> is a weighted sum of a₁ and a₂. The mean takes the weights, the variance takes the weights squared:</p>
-<div class="eq">ḡ = ā₂/x − ā₁ &nbsp;&nbsp; σ<sub>g</sub> = √(σ<sub>a₁</sub>² + (σ<sub>a₂</sub>/x)²)</div>
-<p>So <i>g</i> is a bell curve. The area left of zero is where the constraint holds, the area right of zero is failure. The reliability index β = −ḡ/σ<sub>g</sub> counts how many standard deviations zero lies above the centre, and P[g ≤ 0] = Φ(β).</p>
-<div class="card">
- <div class="ctl"><label>Design variable x <b id="xv"></b></label><input id="x" type="range" min="0.25" max="1" step="0.005" value="0.4"></div>
- <canvas id="bell" role="img" aria-label="Bell curve of g with failure area shaded"></canvas>
- <div class="read">
-  <div><span>mean ḡ</span><strong id="rg"></strong></div>
-  <div><span>spread σ<sub>g</sub></span><strong id="rs"></strong></div>
-  <div><span>β = −ḡ/σ<sub>g</sub></span><strong id="rb"></strong></div>
-  <div><span>holds, Φ(β)</span><strong id="rp" style="color:var(--ok)"></strong></div>
-  <div><span>fails</span><strong id="rf" style="color:var(--bad)"></strong></div>
- </div>
- <p style="margin-top:12px"><button id="mc">Run Monte Carlo (100 000 samples)</button> <button class="alt" id="mcx">Clear</button></p>
- <p class="note" id="mcout">Monte Carlo draws random a₁ and a₂, computes g each time and counts the failures. It should agree with the formula, but needs many samples for every design, and does not tell you why.</p>
-</div>
-<ol class="try">
- <li>Set x to 0.40 with the lecture's numbers: β = 0, a 50% failure rate. This is the deterministic optimum, the coin flip.</li>
- <li>Move x up to 0.56: the whole bell slides left and failures drop to about 1%.</li>
- <li>Set the scatter of a₁ to 0%, then 25%. A wider bell puts more area past zero at the same x.</li>
-</ol>
-
-<h2>4. Turning a probability into a constraint</h2>
-<p>Now reverse the question: which x gives a required reliability p? Require Φ(β) ≥ p, so β ≥ Φ⁻¹(p). Multiplying by σ<sub>g</sub> gives an ordinary constraint:</p>
+<p>Read <i>a₁</i> as strength and <i>a₂</i> as load. Both are random and normally distributed, described by an average and a standard deviation σ. The deterministic answer uses the averages only, x = ā₂/ā₁, and sits exactly on the constraint.</p>
+<p><b>How reliable is a given x?</b> For fixed <i>x</i>, <i>g</i> is a weighted sum of a₁ and a₂. The mean takes the weights, the variance takes the weights squared:</p>
+<div class="eq">ḡ = ā₂/x − ā₁ &nbsp;&nbsp; σ<sub>g</sub> = √(σ<sub>a₁</sub>² + (σ<sub>a₂</sub>/x)²) &nbsp;&nbsp; β = −ḡ/σ<sub>g</sub> &nbsp;&nbsp; P[g ≤ 0] = Φ(β)</div>
+<p><b>Which x gives a required reliability p?</b> Require Φ(β) ≥ p, so β ≥ Φ⁻¹(p). This is an ordinary constraint a solver such as <code>fmincon</code> can handle, with the random a₁ and a₂ gone:</p>
 <div class="eq">ḡ(x) + Φ⁻¹(p) · σ<sub>g</sub>(x) ≤ 0</div>
-<p>The random a₁ and a₂ are gone, only means and standard deviations remain. It is a normal nonlinear problem that an optimiser such as <code>fmincon</code> solves. Here the smallest x is found directly. p = 50% gives β = 0, the deterministic design.</p>
-<div class="card">
- <div class="ctl"><label>Required reliability p <b id="pv"></b></label><input id="p" type="range" min="0" max="1000" step="1" value="0"></div>
- <div class="read">
-  <div><span>β = Φ⁻¹(p)</span><strong id="qb"></strong></div>
-  <div><span>smallest x</span><strong id="qx"></strong></div>
-  <div><span>vs deterministic x</span><strong id="qr"></strong></div>
- </div>
- <p class="warn" id="qw"></p>
- <div class="wrap" style="margin-top:12px"><table><thead><tr><th>p</th><th>β</th><th>x</th><th>size vs p = 50%</th></tr></thead><tbody id="tab"></tbody></table></div>
- <p class="note">Each extra step of reliability costs more than the one before. Going from 99% to 99.9% adds more size than going from 50% to 90%. A design-code safety factor is a chance constraint someone already solved.</p>
+<p>With p = 50% we get β = 0, the deterministic design.</p>
+
+<h2>3. The lab</h2>
+<p>Try this: (1) leave everything at the lecture's values and set x = 0.40: β = 0, a coin flip. (2) Move x to 0.56: the bell slides left and failures drop to about 1%. (3) Raise the scatter of a₁ and watch the bell widen. (4) Use the reliability slider and see how much bigger x must be.</p>
 </div>
 
-<h2>5. Take-aways</h2>
+<div class="lab">
+ <div class="card plot">
+  <canvas id="bell" role="img" aria-label="Bell curve of g with the failure area shaded red"></canvas>
+  <div class="read">
+   <div><span>mean ḡ</span><strong id="rg"></strong><p class="hint">Centre of the bell. Negative means the constraint holds on average.</p></div>
+   <div><span>spread σ<sub>g</sub></span><strong id="rs"></strong><p class="hint">Width of the bell. Both scatters combine into it.</p></div>
+   <div><span>β (reliability index)</span><strong id="rb"></strong><p class="hint">How many σ the centre lies below zero. 0 is a coin flip, larger is safer.</p></div>
+   <div><span>holds, Φ(β)</span><strong id="rp" style="color:var(--ok)"></strong><p class="hint">Chance that g ≤ 0: the green area.</p></div>
+   <div><span>fails, 1 − Φ(β)</span><strong id="rf" style="color:var(--bad)"></strong><p class="hint">Chance that g &gt; 0: the red area.</p></div>
+  </div>
+ </div>
+
+ <div>
+  <div class="card">
+   <h3>Inputs: the uncertain numbers</h3>
+   <div class="ctl"><label>Average of a₁ (strength) <b id="m1v"></b></label><input id="m1" type="range" min="100" max="400" step="5" value="250"><p class="hint">Typical value of a₁, the centre of its own bell curve.</p></div>
+   <div class="ctl"><label>Scatter of a₁ <b id="c1v"></b></label><input id="c1" type="range" min="0" max="30" step="1" value="10"><p class="hint">CoV = σ / average, shown in %. Bigger means less predictable.</p></div>
+   <div class="ctl"><label>Average of a₂ (load) <b id="m2v"></b></label><input id="m2" type="range" min="50" max="200" step="5" value="100"><p class="hint">Typical value of a₂.</p></div>
+   <div class="ctl"><label>Scatter of a₂ <b id="c2v"></b></label><input id="c2" type="range" min="0" max="30" step="1" value="10"><p class="hint">CoV of a₂. The lecture used 10% for both.</p></div>
+   <button class="alt" id="reset">Back to the lecture's numbers</button>
+  </div>
+
+  <div class="card">
+   <h3>Design: choose x</h3>
+   <div class="ctl"><label>Design variable x <b id="xv"></b></label><input id="x" type="range" min="0.1" max="2" step="0.005" value="0.4"><p class="hint">The size you choose. The optimiser wants it small, the constraint wants it big.</p></div>
+   <button id="mc">Run Monte Carlo (100 000 samples)</button><button class="alt" id="mcx">Clear</button>
+   <p class="note" id="mcout">Monte Carlo draws random a₁ and a₂, computes g each time and counts failures. It should agree with the formula, but needs many samples per design and does not tell you why.</p>
+  </div>
+
+  <div class="card">
+   <h3>Design for a required reliability</h3>
+   <div class="ctl"><label>Required reliability p <b id="pv"></b></label><input id="p" type="range" min="0" max="1000" step="1" value="0"><p class="hint">The chance of success you demand. It is the designer's decision, not a fact.</p></div>
+   <div class="read">
+    <div><span>needed β = Φ⁻¹(p)</span><strong id="qb"></strong><p class="hint">The reliability index that gives p.</p></div>
+    <div><span>smallest x</span><strong id="qx"></strong><p class="hint">Smallest design that satisfies ḡ + β·σ<sub>g</sub> ≤ 0.</p></div>
+    <div><span>size vs p = 50%</span><strong id="qr"></strong><p class="hint">The price of reliability.</p></div>
+   </div>
+   <p class="warn" id="qw"></p>
+   <button class="alt" id="useX">Show this x in the graph</button>
+   <div class="wrap" style="margin-top:8px"><table><thead><tr><th>p</th><th>β</th><th id="thx">x</th><th>size vs 50%</th></tr></thead><tbody id="tab"></tbody></table></div>
+   <p class="note">Each extra step of reliability costs more than the one before.</p>
+  </div>
+
+  <div class="card">
+   <h3>Units (optional)</h3>
+   <div class="two">
+    <div class="ctl"><label for="ux">Unit of x</label><input id="ux" type="text" maxlength="12" placeholder="e.g. m²"></div>
+    <div class="ctl"><label for="ua">Unit of a₂ (load)</label><input id="ua" type="text" maxlength="12" placeholder="e.g. kN"></div>
+   </div>
+   <p class="hint" id="ugout">Since g = a₂/x − a₁, the unit of a₁ and g follows from these two.</p>
+  </div>
+ </div>
+</div>
+
+<div class="text">
+<h2>4. Take-aways</h2>
 <ol>
  <li>An optimiser sits on its constraints, so averaging the inputs gives a failure rate near 50%.</li>
  <li>For a weighted sum, the mean takes the weights and the variance takes the weights squared.</li>
  <li>P[g ≤ 0] = Φ(β) with β = −ḡ/σ<sub>g</sub>.</li>
  <li>A chance constraint becomes ḡ + βσ<sub>g</sub> ≤ 0 with β = Φ⁻¹(p).</li>
+ <li>Reliability has a price, and it accelerates.</li>
  <li>Check the final design with Monte Carlo.</li>
- <li>Caution: with several constraints, each at 99%, the whole design holds less often (about 98% for two constraints). This page covers one constraint only.</li>
+ <li>Caution: with several constraints, each at 99%, the whole design holds less often (about 98% for two). This page covers one constraint only.</li>
 </ol>
+</div>
 </main>
 
 <script>
 const $=id=>document.getElementById(id);
-const DEF={m1:250,c1:10,m2:100,c2:10};
-let mcData=null;
+const DEF={m1:250,c1:10,m2:100,c2:10,x:0.4,p:0};
+let mcData=null,view={lo:-300,hi:200};
 
-// normal CDF (erf approximation, error < 1.5e-7) and its inverse by bisection
 function erf(z){const s=z<0?-1:1;z=Math.abs(z);const t=1/(1+0.3275911*z);
  const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-z*z);return s*y}
 const Phi=z=>0.5*(1+erf(z/Math.SQRT2));
@@ -125,7 +159,6 @@ function par(){const m1=+$('m1').value,m2=+$('m2').value;
  return {m1,m2,s1:m1*$('c1').value/100,s2:m2*$('c2').value/100}}
 const gbar=(x,q)=>q.m2/x-q.m1;
 const sig=(x,q)=>Math.sqrt(q.s1**2+(q.s2/x)**2);
-// smallest x with gbar + beta*sigma <= 0 (the left side falls as x grows)
 function solveX(beta,q){
  const h=x=>gbar(x,q)+beta*sig(x,q);
  if(h(1e5)>0) return null;
@@ -133,65 +166,86 @@ function solveX(beta,q){
  return hi}
 const f=(v,d)=>v.toFixed(d);
 
+// units
+const wrapU=u=>/[\s\/*·]/.test(u)?'('+u+')':u;
+function units(){
+ const ux=$('ux').value.trim(),ua=$('ua').value.trim();
+ let ug=''; if(ua&&ux) ug=wrapU(ua)+'/'+wrapU(ux); else if(ua) ug=ua; else if(ux) ug='1/'+wrapU(ux);
+ return {ux,ua,ug};
+}
+const U=u=>u?' '+u:'';
+
 function drawBell(){
- const q=par(),x=+$('x').value,m=gbar(x,q),s=Math.max(sig(x,q),1e-6);
+ const q=par(),un=units(),x=+$('x').value,m=gbar(x,q),sReal=sig(x,q);
+ const lo=view.lo,hi=view.hi,s=Math.max(sReal,(hi-lo)/150);
  const cv=$('bell'),dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
  cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
  const cs=getComputedStyle(document.documentElement),col=n=>cs.getPropertyValue(n).trim();
- const lo=-300,hi=300,padB=34,padT=10,X=v=>(v-lo)/(hi-lo)*W,top=pdf(m,m,s);
+ const padB=34,padT=10,X=v=>(v-lo)/(hi-lo)*W;
+ const top=pdf(Math.min(Math.max(m,lo),hi),m,s);
  const Y=v=>H-padB-(v/(top*1.15))*(H-padB-padT);
  c.clearRect(0,0,W,H);
- if(mcData){ // histogram, scaled to density
-  const nb=60,bw=(hi-lo)/nb;c.fillStyle=col('--grey');
-  for(let i=0;i<nb;i++){const d=mcData.bins[i]/(mcData.n*bw);const y=Y(d);c.fillRect(X(lo+i*bw),y,X(lo+bw)-X(lo)-1,H-padB-y)}}
- const area=(a,b,fill)=>{c.beginPath();c.moveTo(X(a),Y(0));for(let v=a;v<=b;v+=(hi-lo)/400)c.lineTo(X(v),Y(pdf(v,m,s)));c.lineTo(X(b),Y(0));c.closePath();c.fillStyle=fill;c.fill()};
- area(lo,0,col('--okf'));area(0,hi,col('--badf'));
- c.beginPath();for(let v=lo;v<=hi;v+=(hi-lo)/400){const px=X(v),py=Y(pdf(v,m,s));v===lo?c.moveTo(px,py):c.lineTo(px,py)}
+ if(mcData){const nb=60,bw=(hi-lo)/nb;c.fillStyle=col('--grey');
+  for(let i=0;i<nb;i++){const d=mcData.bins[i]/(mcData.n*bw);const y=Math.max(Y(d),padT);c.fillRect(X(lo+i*bw),y,X(lo+bw)-X(lo)-1,H-padB-y)}}
+ const step=(hi-lo)/400;
+ const area=(a,b,fill)=>{if(b<=a)return;c.beginPath();c.moveTo(X(a),Y(0));for(let v=a;v<=b;v+=step)c.lineTo(X(v),Y(pdf(v,m,s)));c.lineTo(X(b),Y(0));c.closePath();c.fillStyle=fill;c.fill()};
+ area(lo,Math.min(0,hi),col('--okf'));area(Math.max(0,lo),hi,col('--badf'));
+ c.beginPath();for(let v=lo,i=0;v<=hi;v+=step,i++){const px=X(v),py=Math.max(Y(pdf(v,m,s)),padT);i?c.lineTo(px,py):c.moveTo(px,py)}
  c.strokeStyle=col('--ink');c.lineWidth=2;c.stroke();
- c.strokeStyle=col('--ink');c.lineWidth=1;c.beginPath();c.moveTo(X(0),padT);c.lineTo(X(0),H-padB);c.stroke();
- c.setLineDash([5,4]);c.strokeStyle=col('--acc');c.beginPath();c.moveTo(X(m),Y(top));c.lineTo(X(m),H-padB);c.stroke();c.setLineDash([]);
- c.fillStyle=col('--mute');c.font='13px system-ui,Arial';c.textAlign='center';
- for(let v=-300;v<=300;v+=100){c.fillText(v,X(v),H-padB+16)}
- c.fillText('value of g = a₂/x − a₁   (left of 0: holds, right of 0: fails)',W/2,H-6);
- c.fillStyle=col('--acc');c.textAlign=m<0?'right':'left';c.fillText('ḡ',X(m)+(m<0?-6:6),padT+12);
- c.fillStyle=col('--ink');c.textAlign=m<0?'left':'right';c.fillText('g = 0',X(0)+(m<0?6:-6),padT+12);
+ c.lineWidth=1;c.beginPath();c.moveTo(X(0),padT);c.lineTo(X(0),H-padB);c.stroke();
+ c.setLineDash([5,4]);c.strokeStyle=col('--acc');
+ if(m>=lo&&m<=hi){c.beginPath();c.moveTo(X(m),Y(top));c.lineTo(X(m),H-padB);c.stroke()}
+ c.setLineDash([]);
+ c.fillStyle=col('--mute');c.font='12px system-ui,Arial';c.textAlign='center';
+ const span=hi-lo,st=[10,20,50,100,200,500,1000].find(t=>span/t<=8)||2000;
+ for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)c.fillText(v,X(v),H-padB+14);
+ c.fillText('value of g = a₂/x − a₁'+(un.ug?'  ['+un.ug+']':'')+'   (left of 0 holds, right fails)',W/2,H-5);
+ c.textAlign=m<0?'right':'left';c.fillStyle=col('--acc');
+ if(m>=lo&&m<=hi)c.fillText('ḡ',X(m)+(m<0?-5:5),padT+11);
+ else{c.textAlign='center';c.fillText(m>hi?'curve is off the chart to the right':'curve is off the chart to the left',W/2,padT+24)}
+ c.fillStyle=col('--ink');c.textAlign=m<0?'left':'right';c.fillText('g = 0',X(0)+(m<0?5:-5),padT+11);
 }
 
 function update(){
- const q=par();
- $('m1v').textContent=q.m1;$('c1v').textContent=$('c1').value+'% (σ = '+f(q.s1,1)+')';
- $('m2v').textContent=q.m2;$('c2v').textContent=$('c2').value+'% (σ = '+f(q.s2,1)+')';
+ const q=par(),un=units();
+ view={lo:-1.2*q.m1,hi:0.8*q.m1};
+ $('ugout').textContent=un.ug?'Since g = a₂/x − a₁, the unit of a₁ and g is '+un.ug+'.':'Since g = a₂/x − a₁, the unit of a₁ and g follows from these two.';
+ $('m1v').textContent=q.m1+U(un.ug);$('c1v').textContent=$('c1').value+'% (σ = '+f(q.s1,1)+U(un.ug)+')';
+ $('m2v').textContent=q.m2+U(un.ua);$('c2v').textContent=$('c2').value+'% (σ = '+f(q.s2,1)+U(un.ua)+')';
  const x=+$('x').value,m=gbar(x,q),s=sig(x,q);
- $('xv').textContent=f(x,3);
- $('rg').textContent=f(m,1);$('rs').textContent=f(s,1);
+ $('xv').textContent=f(x,3)+U(un.ux);
+ $('thx').textContent='x'+(un.ux?' ['+un.ux+']':'');
+ const sm=t=>'<small>'+U(t)+'</small>';
+ $('rg').innerHTML=f(m,1)+sm(un.ug);$('rs').innerHTML=f(s,1)+sm(un.ug);
  if(s<1e-9){$('rb').textContent='∞';$('rp').textContent=m<=0?'100%':'0%';$('rf').textContent=m<=0?'0%':'100%'}
  else{const b=-m/s;$('rb').textContent=f(b,2);$('rp').textContent=f(100*Phi(b),2)+'%';$('rf').textContent=f(100*(1-Phi(b)),2)+'%'}
- // design for reliability
- // slider 0..1000 maps to 50% .. 99.99%
  const pp=0.5+(+$('p').value/1000)*0.4999;
  $('pv').textContent=f(pp*100,2)+'%';
  const b=PhiInv(pp),xs=solveX(b,q),x0=solveX(0,q);
  $('qb').textContent=f(b,3);
  if(xs===null){$('qx').textContent='none';$('qr').textContent='–';$('qw').textContent='No x reaches this reliability: the scatter of a₁ alone is too large. Reduce it.'}
- else{$('qx').textContent=f(xs,4);$('qr').textContent=f(xs/x0,2)+'×';$('qw').textContent=''}
+ else{$('qx').innerHTML=f(xs,4)+sm(un.ux);$('qr').textContent=f(xs/x0,2)+'×';$('qw').textContent=''}
+ $('useX').disabled=xs===null;
  let rows='';[0.5,0.9,0.95,0.99,0.999].forEach(pt=>{const bb=PhiInv(pt),xx=solveX(bb,q);
   rows+='<tr><td>'+f(pt*100,1)+'%</td><td>'+f(bb,3)+'</td><td>'+(xx?f(xx,4):'none')+'</td><td>'+(xx?f(xx/x0,2)+'×':'–')+'</td></tr>'});
  $('tab').innerHTML=rows;
  mcData=null;drawBell();
 }
 
-function randn(){let u=0,v=0;while(!u)u=Math.random();v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function randn(){let u=0;while(!u)u=Math.random();const v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
 $('mc').onclick=()=>{
- const q=par(),x=+$('x').value,N=100000,nb=60,lo=-300,hi=300,bins=new Array(nb).fill(0);let fail=0;
- for(let i=0;i<N;i++){const a1=q.m1+q.s1*randn(),a2=q.m2+q.s2*randn(),g=a2/x-a1;
+ const q=par(),x=+$('x').value,N=100000,nb=60,{lo,hi}=view,bins=new Array(nb).fill(0);let fail=0;
+ for(let i=0;i<N;i++){const g=(q.m2+q.s2*randn())/x-(q.m1+q.s1*randn());
   if(g>0)fail++;const k=Math.floor((g-lo)/(hi-lo)*nb);if(k>=0&&k<nb)bins[k]++}
  mcData={bins,n:N};drawBell();
  const b=-gbar(x,q)/Math.max(sig(x,q),1e-9);
- $('mcout').textContent='Monte Carlo: fails in '+f(100*fail/N,2)+'% of samples. Formula: '+f(100*(1-Phi(b)),2)+'%. Grey bars are the sampled values of g. They should follow the curve.';
+ $('mcout').textContent='Monte Carlo: fails in '+f(100*fail/N,2)+'% of samples. Formula: '+f(100*(1-Phi(b)),2)+'%. The grey bars are the sampled values of g and should follow the curve.';
 };
 $('mcx').onclick=()=>{mcData=null;drawBell();$('mcout').textContent='Cleared.'};
 $('reset').onclick=()=>{for(const k in DEF)$(k).value=DEF[k];update()};
-['m1','c1','m2','c2','x','p'].forEach(id=>$(id).addEventListener('input',update));
+$('useX').onclick=()=>{const q=par(),xs=solveX(PhiInv(0.5+(+$('p').value/1000)*0.4999),q);
+ if(xs){const el=$('x');el.value=Math.min(Math.max(xs,+el.min),+el.max);update()}};
+['m1','c1','m2','c2','x','p','ux','ua'].forEach(id=>$(id).addEventListener('input',update));
 window.addEventListener('resize',drawBell);
 update();
 </script>
