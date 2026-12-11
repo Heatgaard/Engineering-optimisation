@@ -1,0 +1,1 @@
+Prompt 1: Using the Lecture 8 material, create a webpage that explains stochastic optimisation so a student who have missed the lecture can understand it and learn from it. Make it interactiable with the option to change values, certainties and scatter of the values.
