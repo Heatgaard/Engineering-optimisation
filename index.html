@@ -42,6 +42,9 @@ th,td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}
 th:first-child,td:first-child{text-align:left}
 .wrap{overflow-x:auto}
 .warn{color:var(--bad);font:600 14px system-ui,Arial,sans-serif;margin:6px 0 0}
+.t{border-bottom:1px dotted var(--acc);cursor:help}
+.t:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#tip{position:fixed;z-index:50;display:none;max-width:250px;background:var(--ink);color:var(--bg);font:13px/1.4 system-ui,Arial,sans-serif;font-style:normal;padding:6px 9px;border-radius:6px;pointer-events:none}
 .opts{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;font:13px system-ui,Arial,sans-serif;margin:0 0 4px}
 .opts label{display:flex;gap:4px;align-items:center;cursor:pointer}
 .opts button{padding:2px 8px;font-size:13px}
@@ -67,12 +70,13 @@ th:first-child,td:first-child{text-align:left}
 
 <h2>2. The example and the three formulas</h2>
 <p>One design variable <i>x</i> (a size) that we want as small as possible, subject to a constraint that must hold:</p>
-<div class="eq">minimise x &nbsp; subject to &nbsp; g = a₂/x − a₁ ≤ 0</div>
-<p>Read <i>a₁</i> as strength and <i>a₂</i> as load. Both are random and normally distributed, described by an average and a standard deviation σ. The deterministic answer uses the averages only, x = ā₂/ā₁, and sits exactly on the constraint.</p>
+<p class="sub">Hover over (or tap) any dotted symbol in the equations to see what it means.</p>
+<div class="eq">[[min]] [[x]] &nbsp; [[st]] &nbsp; [[g]] = [[a2x]] − [[a1]] [[le]]</div>
+<p>Read <i>a₁</i> as strength and <i>a₂</i> as load. Both are random and normally distributed, described by an average and a standard deviation σ. The deterministic answer uses the averages only, [[x]] = [[a2b]]/[[a1b]], and sits exactly on the constraint.</p>
 <p><b>How reliable is a given x?</b> For fixed <i>x</i>, <i>g</i> is a weighted sum of a₁ and a₂. The mean takes the weights, the variance takes the weights squared:</p>
-<div class="eq">ḡ = ā₂/x − ā₁ &nbsp;&nbsp; σ<sub>g</sub> = √(σ<sub>a₁</sub>² + (σ<sub>a₂</sub>/x)²) &nbsp;&nbsp; β = −ḡ/σ<sub>g</sub> &nbsp;&nbsp; P[g ≤ 0] = Φ(β)</div>
-<p><b>Which x gives a required reliability p?</b> Require Φ(β) ≥ p, so β ≥ Φ⁻¹(p). This is an ordinary constraint a solver such as <code>fmincon</code> can handle, with the random a₁ and a₂ gone:</p>
-<div class="eq">ḡ(x) + Φ⁻¹(p) · σ<sub>g</sub>(x) ≤ 0</div>
+<div class="eq">[[gb]] = [[a2b]]/[[x]] − [[a1b]] &nbsp;&nbsp; [[sg]] = [[sq]]([[s1]]² + ([[s2]]/[[x]])²) &nbsp;&nbsp; [[beta]] = −[[gb]]/[[sg]] &nbsp;&nbsp; [[P]] = [[Phi]]([[beta]])</div>
+<p><b>Which x gives a required reliability p?</b> Require [[Phi]]([[beta]]) ≥ [[p]], so [[beta]] ≥ [[Phii]]([[p]]). This is an ordinary constraint a solver such as <code>fmincon</code> can handle, with the random a₁ and a₂ gone:</p>
+<div class="eq">[[gb]]([[x]]) + [[Phii]]([[p]]) · [[sg]]([[x]]) [[le]]</div>
 <p>With p = 50% we get β = 0, the deterministic design.</p>
 
 <h2>3. The lab</h2>
@@ -147,8 +151,8 @@ th:first-child,td:first-child{text-align:left}
 <ol>
  <li>An optimiser sits on its constraints, so averaging the inputs gives a failure rate near 50%.</li>
  <li>For a weighted sum, the mean takes the weights and the variance takes the weights squared.</li>
- <li>P[g ≤ 0] = Φ(β) with β = −ḡ/σ<sub>g</sub>.</li>
- <li>A chance constraint becomes ḡ + βσ<sub>g</sub> ≤ 0 with β = Φ⁻¹(p).</li>
+ <li>[[P]] = [[Phi]]([[beta]]) with [[beta]] = −[[gb]]/[[sg]].</li>
+ <li>A chance constraint becomes [[gb]] + [[beta]][[sg]] [[le]] with [[beta]] = [[Phii]]([[p]]).</li>
  <li>Reliability has a price, and it accelerates.</li>
  <li>Check the final design with Monte Carlo.</li>
  <li>Caution: with several constraints, each at 99%, the whole design holds less often (about 98% for two). This page covers one constraint only.</li>
@@ -158,6 +162,39 @@ th:first-child,td:first-child{text-align:left}
 
 <script>
 const $=id=>document.getElementById(id);
+const SYM={min:'minimise',st:'subject to',x:'x',g:'g',a2x:'a₂/x',a1:'a₁',a2:'a₂',le:'≤ 0',a1b:'ā₁',a2b:'ā₂',s1:'σ<sub>a₁</sub>',s2:'σ<sub>a₂</sub>',gb:'ḡ',sg:'σ<sub>g</sub>',sq:'√',beta:'β',P:'P[g ≤ 0]',Phi:'Φ',Phii:'Φ⁻¹',p:'p'};
+const TIPS={min:'Find the design with the smallest value of what follows.',
+ st:'The condition the design must also satisfy.',
+ x:'x: the design variable, a size you choose. We want it as small as possible.',
+ g:'g: the constraint function. g ≤ 0 means the design holds, g > 0 means it fails.',
+ a2x:'a₂/x: the load spread over the size x, the demand on the design.',
+ a1:'a₁: the random strength, which scatters around its average.',
+ a2:'a₂: the random load, which scatters around its average.',
+ le:'The design is acceptable only when the left side is zero or negative.',
+ a1b:'ā₁: the average (mean) of the strength a₁.',
+ a2b:'ā₂: the average (mean) of the load a₂.',
+ s1:'σ of a₁: its standard deviation, how widely a₁ scatters.',
+ s2:'σ of a₂: its standard deviation, how widely a₂ scatters.',
+ gb:'ḡ: the mean of g, the centre of its bell curve. Negative means it holds on average.',
+ sg:'σ_g: the standard deviation of g, the width of its bell curve.',
+ sq:'Square root: the scatters of a₁ and a₂ combine as variances, then the root gives σ_g.',
+ beta:'β: the reliability index, how many σ_g the centre lies below zero. Larger is safer, 0 is a coin flip.',
+ P:'The probability that the constraint holds.',
+ Phi:'Φ: the normal cumulative distribution, the area under a standard bell curve to the left of its argument.',
+ Phii:'Φ⁻¹: the inverse of Φ. It turns a required probability into the β that achieves it.',
+ p:'p: the reliability you demand, the minimum chance that the constraint holds.'};
+document.querySelectorAll('.text').forEach(e=>{e.innerHTML=e.innerHTML.replace(/\[\[(\w+)\]\]/g,(m,k)=>SYM[k]?'<span class="t" tabindex="0" data-k="'+k+'">'+SYM[k]+'</span>':m)});
+const tip=document.createElement('div');tip.id='tip';tip.setAttribute('role','tooltip');document.body.appendChild(tip);
+function showTip(el){tip.textContent=TIPS[el.dataset.k];tip.style.display='block';const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+ const l=Math.min(Math.max(r.left+r.width/2-w/2,6),innerWidth-w-6);let t=r.top-h-8;if(t<6)t=r.bottom+8;tip.style.left=l+'px';tip.style.top=t+'px'}
+const hideTip=()=>{tip.style.display='none'};
+const tipEl=e=>e.target.closest?e.target.closest('.t'):null;
+document.addEventListener('mouseover',e=>{const el=tipEl(e);el?showTip(el):hideTip()});
+document.addEventListener('focusin',e=>{const el=tipEl(e);el?showTip(el):hideTip()});
+document.addEventListener('click',e=>{const el=tipEl(e);el?showTip(el):hideTip()});
+document.addEventListener('focusout',hideTip);
+document.addEventListener('scroll',hideTip,true);
+
 const DEF={m1:250,c1:10,m2:100,c2:10,x:0.4,p:0};
 let mcData=null,view={lo:-300,hi:200};
 

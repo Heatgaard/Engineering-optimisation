@@ -7,3 +7,8 @@ Tool: Claude chat (claude.ai). I copy the code it gives me into index.html by ha
 "make it so that all values can be changed while the bell curve graph is visible, right now I have to scroll up and down to see changes. Two coloumns might be better. Add the posibility of adding units to the values for better understanding. Add a small explaination of what each value is, so forexample beta should be explained what it is."
 ## Prompt 3:
 "Make it so that the scatter can be toggled visible on the graph. The toggle should be off, band (where the scattered values are with in the band), or randomly scattered points"
+## Prompt 4
+adjust the newly added scatter view to be more that on slide 9 in the lecture 8 powerpoint
+
+## Prompt 5
+Add a small explaination of each element in every equation that pops up when I hover the mouse over the value. The explaination should be a small sentence so its easy to understand what it is and does.
