@@ -12,3 +12,7 @@ adjust the newly added scatter view to be more that on slide 9 in the lecture 8 
 
 ## Prompt 5
 Add a small explaination of each element in every equation that pops up when I hover the mouse over the value. The explaination should be a small sentence so its easy to understand what it is and does.
+
+## Prompt 6
+Make a subpage (with a small link in the bottom of the page) that takes me to a new page where it is possible to see the effects of multiple constraints.
+I should be able to add as many constraints as I want.
