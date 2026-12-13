@@ -85,8 +85,8 @@ th:first-child,td:first-child{text-align:left}
    <label><input type="radio" name="view" value="bell" checked> Bell curve of g</label>
    <label><input type="radio" name="view" value="con"> Constraint: a₂/x and a₁</label></div>
   <div class="opts"><b>Scatter</b>
-   <label><input type="radio" name="sc" value="off" checked> Off</label>
-   <label><input type="radio" name="sc" value="band"> Band</label>
+   <label><input type="radio" name="sc" value="off"> Off</label>
+   <label><input type="radio" name="sc" value="band" checked> Band</label>
    <label><input type="radio" name="sc" value="points"> Random points</label>
    <button class="alt" id="resamp" style="display:none">New random points</button></div>
   <canvas id="bell" role="img" aria-label="Graph of the scatter of g, or of the constraint with its scatter"></canvas>
@@ -235,36 +235,56 @@ function drawBell(){
  $('resamp').style.display=mode==='points'?'':'none';
  $('viewhint').textContent=bell
   ?'Bell view. Band: the range ḡ ± σ where about 68% of the values of g fall. Points: random samples of g, red where the constraint fails.'
-  :'Constraint view: red is a₁ and blue is a₂/x, each with its ±σ band. The constraint fails where blue is above red. The dashed line is your x.';
+  :'Constraint view, as on the lecture slide. Red: a₁ with its ±σ band. Blue: a₂/x with its band. Grey dashed: the deterministic x. Green dashed: your x. Where the bands overlap, the constraint can fail.';
  bell?drawBellView():drawCon();
 }
 
 function drawCon(){
  const q=par(),un=units(),x=+$('x').value,mode=sc(),x0=q.m2/q.m1;
- const xl=Math.max(0.05,0.6*x0),xh=2*x0;
- const ylo=Math.min(q.m1-2.5*q.s1,(q.m2-2.5*q.s2)/xh),yhi=Math.max(q.m1+2.5*q.s1,(q.m2+2.5*q.s2)/xl);
- const cv=$('bell'),dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+ const xl=Math.max(0.05,0.625*x0),xh=2*x0;
+ const lo1=Math.min(q.m1-q.s1,(q.m2-q.s2)/xh),hi1=Math.max(q.m1+q.s1,(q.m2+q.s2)/xl),pad=0.05*(hi1-lo1)||1;
+ const ylo=lo1-pad,yhi=hi1+pad;
+ const cv=$('bell'),dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight,big=H>=200;
  cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
  const cs=getComputedStyle(document.documentElement),col=n=>cs.getPropertyValue(n).trim();
- const pl=42,pr=8,pt=10,pb=34,X=v=>pl+(v-xl)/(xh-xl)*(W-pl-pr),Y=v=>H-pb-(v-ylo)/(yhi-ylo)*(H-pb-pt);
- c.clearRect(0,0,W,H);c.font='12px system-ui,Arial';c.fillStyle=col('--mute');
+ const pl=50,pr=8,pt=big?26:10,pb=34,X=v=>pl+(v-xl)/(xh-xl)*(W-pl-pr),Y=v=>H-pb-(v-ylo)/(yhi-ylo)*(H-pb-pt);
+ c.clearRect(0,0,W,H);c.font='12px system-ui,Arial';
+ const R=col('--bad'),B=col('--acc'),G=col('--ok'),M=col('--mute'),K=col('--ink');
+ // frame, grid, ticks
  const sx=stepOf(xh-xl),sy=stepOf(yhi-ylo);
- c.textAlign='center';for(let v=Math.ceil(xl/sx)*sx;v<=xh;v+=sx)c.fillText(+v.toFixed(3),X(v),H-pb+14);
+ c.strokeStyle=col('--line');c.lineWidth=1;c.strokeRect(pl,pt,W-pl-pr,H-pb-pt);
+ c.fillStyle=M;c.textAlign='center';for(let v=Math.ceil(xl/sx)*sx;v<=xh;v+=sx)c.fillText(+v.toFixed(3),X(v),H-pb+14);
  c.textAlign='right';for(let v=Math.ceil(ylo/sy)*sy;v<=yhi;v+=sy)c.fillText(+v.toFixed(3),pl-4,Y(v)+4);
  c.textAlign='center';c.fillText('design variable x'+(un.ux?' ['+un.ux+']':''),(pl+W)/2,H-5);
- const R=col('--bad'),B=col('--acc');
+ c.save();c.translate(11,(pt+H-pb)/2);c.rotate(-Math.PI/2);c.fillText('value'+(un.ug?' ['+un.ug+']':''),0,0);c.restore();
+ if(big){c.fillStyle=K;c.font='14px Georgia,serif';c.fillText('The constraint, with its scatter',(pl+W)/2,16);c.font='12px system-ui,Arial'}
+ // data, clipped to the plot area
+ c.save();c.beginPath();c.rect(pl,pt,W-pl-pr,H-pb-pt);c.clip();
+ const N=100,xs=i=>xl+(xh-xl)*i/N;
  if(mode==='band'){c.globalAlpha=.2;
   c.fillStyle=R;c.fillRect(X(xl),Y(q.m1+q.s1),X(xh)-X(xl),Y(q.m1-q.s1)-Y(q.m1+q.s1));
-  c.fillStyle=B;c.beginPath();for(let i=0;i<=100;i++){const v=xl+(xh-xl)*i/100;c.lineTo(X(v),Y((q.m2+q.s2)/v))}
-  for(let i=100;i>=0;i--){const v=xl+(xh-xl)*i/100;c.lineTo(X(v),Y((q.m2-q.s2)/v))}c.fill();c.globalAlpha=1}
+  c.fillStyle=B;c.beginPath();for(let i=0;i<=N;i++)c.lineTo(X(xs(i)),Y((q.m2+q.s2)/xs(i)));
+  for(let i=N;i>=0;i--)c.lineTo(X(xs(i)),Y((q.m2-q.s2)/xs(i)));c.fill();c.globalAlpha=1}
  if(mode==='points'){c.globalAlpha=.75;for(let i=0;i<Z.xs.length;i++){const v=xl+Z.xs[i]*(xh-xl);
   c.fillStyle=R;c.beginPath();c.arc(X(v),Y(q.m1+q.s1*Z.a1[i]),2.2,0,7);c.fill();
   c.fillStyle=B;c.beginPath();c.arc(X(v),Y((q.m2+q.s2*Z.a2[i])/v),2.2,0,7);c.fill()}c.globalAlpha=1}
- c.lineWidth=2;c.strokeStyle=R;c.beginPath();c.moveTo(X(xl),Y(q.m1));c.lineTo(X(xh),Y(q.m1));c.stroke();
- c.strokeStyle=B;c.beginPath();for(let i=0;i<=100;i++){const v=xl+(xh-xl)*i/100;i?c.lineTo(X(v),Y(q.m2/v)):c.moveTo(X(v),Y(q.m2/v))}c.stroke();
- c.lineWidth=1;c.setLineDash([5,4]);c.strokeStyle=col('--ink');c.beginPath();c.moveTo(X(Math.min(Math.max(x,xl),xh)),pt);c.lineTo(X(Math.min(Math.max(x,xl),xh)),H-pb);c.stroke();c.setLineDash([]);
- c.textAlign='left';c.fillStyle=R;c.fillText('a₁',pl+6,pt+11);c.fillStyle=B;c.fillText('a₂/x',pl+30,pt+11);
- if(x<xl||x>xh){c.fillStyle=col('--ink');c.textAlign='right';c.fillText('x is outside this range',W-pr,pt+11)}
+ c.lineWidth=2.5;c.strokeStyle=R;c.beginPath();c.moveTo(X(xl),Y(q.m1));c.lineTo(X(xh),Y(q.m1));c.stroke();
+ c.strokeStyle=B;c.beginPath();for(let i=0;i<=N;i++)i?c.lineTo(X(xs(i)),Y(q.m2/xs(i))):c.moveTo(X(xs(i)),Y(q.m2/xs(i)));c.stroke();
+ c.restore();
+ // dashed lines: deterministic x (grey) and the chosen x (green), labelled at the top
+ const vline=(v,color,label,row)=>{if(v<xl||v>xh)return;c.setLineDash([6,4]);c.lineWidth=1.5;c.strokeStyle=color;
+  c.beginPath();c.moveTo(X(v),pt);c.lineTo(X(v),H-pb);c.stroke();c.setLineDash([]);
+  c.fillStyle=color;c.textAlign=X(v)>W-70?'right':'left';c.fillText(label,X(v)+(X(v)>W-70?-4:4),pt+12+row*14)};
+ const close=Math.abs(X(x)-X(x0))<64;
+ vline(x0,M,'x = '+f(x0,2),0);vline(x,G,'x = '+f(x,2),close?1:0);
+ if(x>=xl&&x<=xh&&big){c.fillStyle=K;const xr=Math.max(x,x0),lx=X(xr)+5,right=lx+120>W;
+  c.textAlign=right?'right':'left';c.fillText('feasible: a₂/x ≤ a₁',right?W-pr-4:lx,pt+(close?42:30))}
+ if(x<xl||x>xh){c.fillStyle=K;c.textAlign='right';c.fillText('x is outside this range',W-pr-4,pt+12)}
+ // legend, lower left
+ if(big){const lx=pl+8,ly=H-pb-46;c.fillStyle=col('--card');c.strokeStyle=col('--line');c.fillRect(lx,ly,136,38);c.strokeRect(lx,ly,136,38);
+  c.lineWidth=2.5;c.strokeStyle=B;c.beginPath();c.moveTo(lx+6,ly+12);c.lineTo(lx+30,ly+12);c.stroke();
+  c.strokeStyle=R;c.beginPath();c.moveTo(lx+6,ly+28);c.lineTo(lx+30,ly+28);c.stroke();
+  c.fillStyle=K;c.textAlign='left';c.fillText('a₂/x  (band: ±σ)',lx+36,ly+16);c.fillText('a₁  (band: ±σ)',lx+36,ly+32)}
 }
 
 function update(){
