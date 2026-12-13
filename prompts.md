@@ -16,3 +16,6 @@ Add a small explaination of each element in every equation that pops up when I h
 ## Prompt 6
 Make a subpage (with a small link in the bottom of the page) that takes me to a new page where it is possible to see the effects of multiple constraints.
 I should be able to add as many constraints as I want.
+
+## Prompt 7
+Apply the same small hover-over explanations from previous prompts

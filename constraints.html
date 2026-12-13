@@ -33,6 +33,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .read div{border:1px solid var(--line);border-radius:6px;padding:5px 9px}
 .read span{display:block;color:var(--mute);font-size:13px}
 .read strong{font-size:1.1rem;font-variant-numeric:tabular-nums}
+.t{border-bottom:1px dotted var(--acc);cursor:help}
+.t:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#tip{position:fixed;z-index:50;display:none;max-width:250px;background:var(--ink);color:var(--bg);font:13px/1.4 system-ui,Arial,sans-serif;font-style:normal;font-weight:400;padding:6px 9px;border-radius:6px;pointer-events:none}
 .chips{font:12.5px/1.6 system-ui,Arial,sans-serif;color:var(--mute);margin-top:4px}
 .chips i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin:0 3px 0 8px}
 .con{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0}
@@ -55,8 +58,8 @@ th:first-child,td:first-child{text-align:left}
 <div class="text">
 <p class="sub"><a href="index.html">← Back to the main page</a></p>
 <h1>Several constraints at once</h1>
-<p>On the main page one constraint held with reliability <i>p</i>. A real design has many constraints, and each one has its own scatter. Each can be held at, say, 99%, yet the design needs <em>all</em> of them at once, so it holds less often than any single one.</p>
-<p>Here every constraint has the form <i>a</i>₁·x₁ + <i>a</i>₂·x₂ ≤ <i>b</i>, with the numbers <i>a</i>₁, <i>a</i>₂ and <i>b</i> each scattering. The start values are the workshop example: two parts per week, three machines, maximise profit. Add as many constraints as you like. The optimum is found by pushing every constraint to its own reliability: mean + β·σ ≤ limit, with β = Φ⁻¹(p).</p>
+<p>On the main page one constraint held with reliability [[p]]. A real design has many constraints, and each one has its own scatter. Each can be held at, say, 99%, yet the design needs <em>all</em> of them at once, so it holds less often than any single one.</p>
+<p>Here every constraint has the form [[a1]]·[[x1]] + [[a2]]·[[x2]] [[le]] [[b]], with the numbers [[a1]], [[a2]] and [[b]] each scattering. Hover over (or tap) any dotted symbol to see what it means. The start values are the workshop example: two parts per week, three machines, maximise profit. Add as many constraints as you like. The optimum is found by pushing every constraint to its own reliability: [[mean]] + [[beta]]·[[sigma]] [[le]] [[b]], with [[beta]] = [[Phii]]([[p]]).</p>
 <p class="sub">Each constraint here has its own independent random numbers, so the chance that all hold is the <b>product</b> of the individual chances. If constraints shared a random input this would not be exact.</p>
 </div>
 
@@ -76,25 +79,25 @@ th:first-child,td:first-child{text-align:left}
  <div>
   <div class="card">
    <h3>Your design</h3>
-   <div class="ctl"><label>x₁ <b id="x1v"></b></label><input id="x1" type="range" min="0" max="300" step="0.5" value="187.5"></div>
-   <div class="ctl"><label>x₂ <b id="x2v"></b></label><input id="x2" type="range" min="0" max="300" step="0.5" value="125"></div>
+   <div class="ctl"><label>[[x1]] <b id="x1v"></b></label><input id="x1" type="range" min="0" max="300" step="0.5" value="187.5"></div>
+   <div class="ctl"><label>[[x2]] <b id="x2v"></b></label><input id="x2" type="range" min="0" max="300" step="0.5" value="125"></div>
    <button class="alt" id="bdet">Go to deterministic optimum</button><button class="alt" id="brel">Go to reliable optimum</button>
-   <div class="wrap" style="margin-top:8px"><table><thead><tr><th>Constraint</th><th>ḡ</th><th>σ<sub>g</sub></th><th>β</th><th>holds</th><th>MC</th></tr></thead><tbody id="tab"></tbody></table></div>
+   <div class="wrap" style="margin-top:8px"><table><thead><tr><th>Constraint</th><th>[[gb]]</th><th>[[sg]]</th><th>[[beta]]</th><th>[[holds]]</th><th>[[mc]]</th></tr></thead><tbody id="tab"></tbody></table></div>
    <p style="margin:8px 0 0"><button id="mc">Run Monte Carlo (100 000 weeks)</button></p>
-   <p class="hint">ḡ: mean of the overrun (negative = room left). σ<sub>g</sub>: its scatter. β = −ḡ/σ<sub>g</sub>. holds = Φ(β). MC: the share of simulated weeks that held.</p>
+   <p class="hint">[[gb]]: mean of the overrun (negative = room left). [[sg]]: its scatter. [[beta]] = −[[gb]]/[[sg]]. holds = [[Phi]]([[beta]]). MC: the share of simulated weeks that held.</p>
   </div>
 
   <div class="card">
    <h3>Constraints</h3>
-   <div class="ctl"><label>Set every constraint to reliability p <b id="gpv"></b></label><input id="gp" type="range" min="50" max="99.9" step="0.1" value="99"></div>
+   <div class="ctl"><label>Set every constraint to reliability [[p]] <b id="gpv"></b></label><input id="gp" type="range" min="50" max="99.9" step="0.1" value="99"></div>
    <div id="list"></div>
    <button id="add">+ Add a constraint</button><button class="alt" id="reset">Back to the workshop example</button>
    <p class="hint">Scatter is a coefficient of variation: σ as a percentage of the average. Each constraint has its own reliability p.</p>
   </div>
 
   <div class="card">
-   <h3>Objective: maximise c₁·x₁ + c₂·x₂</h3>
-   <div class="g3" style="grid-template-columns:1fr 1fr"><label>c₁ (value per part I)<input id="c1" type="number" step="any" min="0.01" value="50"></label><label>c₂ (value per part II)<input id="c2" type="number" step="any" min="0.01" value="100"></label></div>
+   <h3>Objective: maximise [[c1]]·[[x1]] + [[c2]]·[[x2]]</h3>
+   <div class="g3" style="grid-template-columns:1fr 1fr"><label>[[c1]] (value per part I)<input id="c1" type="number" step="any" min="0.01" value="50"></label><label>[[c2]] (value per part II)<input id="c2" type="number" step="any" min="0.01" value="100"></label></div>
   </div>
  </div>
 </div>
@@ -102,6 +105,37 @@ th:first-child,td:first-child{text-align:left}
 
 <script>
 const $=id=>document.getElementById(id);
+const SYM={a1:'a₁',a2:'a₂',b:'b',x1:'x₁',x2:'x₂',c1:'c₁',c2:'c₂',le:'≤',mean:'mean',sigma:'σ',beta:'β',Phi:'Φ',Phii:'Φ⁻¹',p:'p',gb:'ḡ',sg:'σ<sub>g</sub>',holds:'holds',mc:'MC'};
+const TIPS={a1:'a₁: how much of this resource one part I uses. It scatters around its average.',
+ a2:'a₂: how much of this resource one part II uses. It scatters around its average.',
+ b:'b: how much of this resource is available per week. It scatters too.',
+ x1:'x₁: a design variable, how many part I we make per week.',
+ x2:'x₂: a design variable, how many part II we make per week.',
+ c1:'c₁: the value (profit) of one part I.',c2:'c₂: the value (profit) of one part II.',
+ le:'≤: what the parts use must not exceed what is available.',
+ mean:'mean: the value of the left side when every random number sits at its average.',
+ sigma:'σ: the standard deviation of the left side, how widely it scatters.',
+ beta:'β: the reliability index, how many σ the mean must sit below the limit. Larger is safer, 0 is a coin flip.',
+ Phi:'Φ: the normal cumulative distribution, the area under a standard bell curve to the left of its argument.',
+ Phii:'Φ⁻¹: the inverse of Φ. It turns a required probability into the β that achieves it.',
+ p:'p: the reliability, the chance that the constraint holds. You choose it.',
+ gb:'ḡ: the mean overrun, g = a₁x₁ + a₂x₂ − b. Negative means there is room left.',
+ sg:'σ_g: the standard deviation of g, how widely the overrun scatters.',
+ holds:'holds: the chance Φ(β) that the constraint is satisfied in a given week.',
+ mc:'MC: Monte Carlo, the share of simulated weeks in which the constraint held.'};
+const tipify=h=>h.replace(/\[\[(\w+)\]\]/g,(m,k)=>SYM[k]?'<span class="t" tabindex="0" data-k="'+k+'">'+SYM[k]+'</span>':m);
+document.querySelectorAll('.text,thead,h3,.hint,.ctl label,.g3 label').forEach(e=>{e.innerHTML=tipify(e.innerHTML)});
+const tip=document.createElement('div');tip.id='tip';tip.setAttribute('role','tooltip');document.body.appendChild(tip);
+function showTip(el){tip.textContent=TIPS[el.dataset.k];tip.style.display='block';const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+ const l=Math.min(Math.max(r.left+r.width/2-w/2,6),innerWidth-w-6);let t=r.top-h-8;if(t<6)t=r.bottom+8;tip.style.left=l+'px';tip.style.top=t+'px'}
+const hideTip=()=>{tip.style.display='none'};
+const tipEl=e=>e.target.closest?e.target.closest('.t'):null;
+document.addEventListener('mouseover',e=>{const el=tipEl(e);el?showTip(el):hideTip()});
+document.addEventListener('focusin',e=>{const el=tipEl(e);el?showTip(el):hideTip()});
+document.addEventListener('click',e=>{const el=tipEl(e);el?showTip(el):hideTip()});
+document.addEventListener('focusout',hideTip);
+document.addEventListener('scroll',hideTip,true);
+
 //--math
 function erf(z){const s=z<0?-1:1;z=Math.abs(z);const t=1/(1+0.3275911*z);
  return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-z*z))}
@@ -133,16 +167,16 @@ const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&qu
 const betas=()=>cons.map(c=>PhiInv(c.p));
 
 function render(){
- $('list').innerHTML=cons.map((c,i)=>`<div class="con" style="border-left:4px solid ${colr(i)}">
+ $('list').innerHTML=tipify(cons.map((c,i)=>`<div class="con" style="border-left:4px solid ${colr(i)}">
  <div class="row"><input type="text" data-i="${i}" data-f="name" value="${esc(c.name)}" aria-label="name"><button class="alt" data-del="${i}"${cons.length<2?' disabled':''}>Remove</button></div>
  <div class="g3">
- <label>a₁ (uses per part I)<input type="number" step="any" min="0.01" data-i="${i}" data-f="a1" value="${c.a1}"></label>
- <label>a₂ (uses per part II)<input type="number" step="any" min="0.01" data-i="${i}" data-f="a2" value="${c.a2}"></label>
- <label>b (available)<input type="number" step="any" min="0.01" data-i="${i}" data-f="b" value="${c.b}"></label>
- <label>scatter of a₁, a₂ (%)<input type="number" step="any" min="0" data-i="${i}" data-f="ca" value="${f(c.ca*100,1)}"></label>
- <label>scatter of b (%)<input type="number" step="any" min="0" data-i="${i}" data-f="cb" value="${f(c.cb*100,1)}"></label>
- <label>p: <b id="pv${i}">${f(c.p*100,1)}%</b><input type="range" min="50" max="99.9" step="0.1" data-i="${i}" data-f="p" value="${c.p*100}"></label>
- </div></div>`).join('');
+ <label>[[a1]] (uses per part I)<input type="number" step="any" min="0.01" data-i="${i}" data-f="a1" value="${c.a1}"></label>
+ <label>[[a2]] (uses per part II)<input type="number" step="any" min="0.01" data-i="${i}" data-f="a2" value="${c.a2}"></label>
+ <label>[[b]] (available)<input type="number" step="any" min="0.01" data-i="${i}" data-f="b" value="${c.b}"></label>
+ <label>scatter of [[a1]], [[a2]] (%)<input type="number" step="any" min="0" data-i="${i}" data-f="ca" value="${f(c.ca*100,1)}"></label>
+ <label>scatter of [[b]] (%)<input type="number" step="any" min="0" data-i="${i}" data-f="cb" value="${f(c.cb*100,1)}"></label>
+ <label>[[p]]: <b id="pv${i}">${f(c.p*100,1)}%</b><input type="range" min="50" max="99.9" step="0.1" data-i="${i}" data-f="p" value="${c.p*100}"></label>
+ </div></div>`).join(''));
  $('chips').innerHTML=cons.map((c,i)=>`<i style="background:${colr(i)}"></i>${esc(c.name)}`).join('')+'<br>★ deterministic optimum &nbsp; ● reliable optimum &nbsp; + your design';
 }
 
